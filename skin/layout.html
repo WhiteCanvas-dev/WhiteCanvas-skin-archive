@@ -1,6 +1,6 @@
 <div class="arc-root">
   <div class="arc-topbar">
-    <button class="arc-burger" :class="{ 'arc-burger--open': iconRailOpen }" @click="toggleIconRail()" title="サイドパネル">
+    <button class="arc-burger" :class="{ 'arc-burger--open': iconRailOpen }" @click="toggleIconRail()" :title="t('archive.sidePanel')">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
         <rect x="2" y="4"    width="12" height="1.4" rx="0.7" fill="currentColor"/>
         <rect x="2" y="7.3"  width="12" height="1.4" rx="0.7" fill="currentColor"/>
@@ -9,9 +9,9 @@
     </button>
 
     <div class="arc-toggle-group">
-      <button class="arc-toggle" :class="{ 'arc-toggle--active': activeTab === 'all' }" @click="activeTab = 'all'">全て</button>
-      <button class="arc-toggle" :class="{ 'arc-toggle--active': activeTab === 'favorites' }" @click="activeTab = 'favorites'">お気に入り</button>
-      <button class="arc-toggle" :class="{ 'arc-toggle--active': activeTab === 'history' }" @click="activeTab = 'history'">閲覧履歴</button>
+      <button class="arc-toggle" :class="{ 'arc-toggle--active': activeTab === 'all' }" @click="activeTab = 'all'">{{ t('archive.tab.all') }}</button>
+      <button class="arc-toggle" :class="{ 'arc-toggle--active': activeTab === 'favorites' }" @click="activeTab = 'favorites'">{{ t('archive.tab.favorites') }}</button>
+      <button class="arc-toggle" :class="{ 'arc-toggle--active': activeTab === 'history' }" @click="activeTab = 'history'">{{ t('archive.tab.history') }}</button>
     </div>
 
     <div class="arc-search" :class="{ 'arc-search--open': searchOpen }">
@@ -20,11 +20,11 @@
         v-model="searchQuery"
         class="arc-search__input"
         type="text"
-        placeholder="ファイル名で検索..."
+        :placeholder="t('archive.searchPlaceholder')"
         @keydown.esc="toggleSearch()"
         @vue:mounted="$event.el.focus()"
       />
-      <button class="arc-search__icon-btn" @click="toggleSearch()" title="検索">
+      <button class="arc-search__icon-btn" @click="toggleSearch()" :title="t('archive.search')">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
           <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/>
           <line x1="11" y1="11" x2="15" y2="15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
@@ -37,14 +37,14 @@
 
     <div class="arc-shelf-scroll" @vue:mounted="mountShelfGrid($event.el, $event.el.querySelector('.arc-shelf-grid'))" @click.self="clearSelection()">
 
-      <div v-if="activeTab === 'favorites' && favoritesLoading" class="arc-empty">読み込み中...</div>
-      <div v-else-if="activeTab === 'favorites' && currentTotalCount === 0" class="arc-empty">お気に入りはまだありません。書影の★をクリックして追加できます</div>
+      <div v-if="activeTab === 'favorites' && favoritesLoading" class="arc-empty">{{ t('archive.loading') }}</div>
+      <div v-else-if="activeTab === 'favorites' && currentTotalCount === 0" class="arc-empty">{{ t('archive.favoritesEmpty') }}</div>
 
-      <div v-if="activeTab === 'history' && historyLoading" class="arc-empty">読み込み中...</div>
-      <div v-else-if="activeTab === 'history' && currentTotalCount === 0" class="arc-empty">閲覧履歴はまだありません</div>
+      <div v-if="activeTab === 'history' && historyLoading" class="arc-empty">{{ t('archive.loading') }}</div>
+      <div v-else-if="activeTab === 'history' && currentTotalCount === 0" class="arc-empty">{{ t('archive.historyEmpty') }}</div>
 
       <div v-if="activeTab === 'all' && currentTotalCount === 0" class="arc-empty">
-        アーカイブが見つかりませんでした。左のフォルダツリーから絞り込みを解除するか、別のフォルダを選んでください
+        {{ t('archive.empty') }}
       </div>
 
       <div class="arc-shelf-grid" :style="{ height: vsTotalH(currentTotalCount) + 'px', '--arc-slot-h': arcSlotH + 'px' }" @click.self="clearSelection()">
@@ -74,7 +74,7 @@
                 class="arc-book__fav"
                 :class="{ 'arc-book__fav--active': isFavorite(item.media_id) }"
                 @click.stop="toggleFavorite(item.media_id)"
-                title="お気に入り"
+                :title="t('archive.favorite')"
               >★</button>
             </div>
             <p class="arc-book__title">{{ item.filename.replace(/\.[^/.]+$/, '') }}</p>

@@ -28,27 +28,26 @@ A skin that lines up your archives (comics and other archive files) like books o
 
 ## Settings
 
-Change these under Settings → Skin → Archive Shelf. The labels are shown in Japanese.
+Change these under Settings → Skin → Archive Shelf.
 
 | Setting | What it controls | Default |
 |---|---|---|
-| Background image (背景画像) | `light_oak` / `antique_oak` / `mahogany` / `dark_walnut` | `light_oak` |
-| Color theme (カラーテーマ) | Light: `cream` / `sage` / `snow`, dark: `ember` / `gold` / `forest` | `cream` |
-| Favorite star color (お気に入り★の色) | The color of the ★ on favorite covers | `#f5c518` |
-| Columns (列数) | How many covers stand on one shelf (6–12) | 6 |
-| Item spacing (アイテムの間隔) | The gap between covers (20–50) | 20 |
-| 3D tilt (立体的な傾き演出（3D）) | Tilts the top of each cover slightly back | On |
-| Open the right panel on click (書影をクリックしたら右パネル（情報・タグ）を開く) | Opens the right panel every time you click a cover | Off |
-| History size (閲覧履歴の保持件数) | How many items the History tab shows (10–500) | 100 |
+| Background image | `light_oak` / `antique_oak` / `mahogany` / `dark_walnut` | `light_oak` |
+| Color theme | Light: `cream` / `sage` / `snow`, dark: `ember` / `gold` / `forest` | `cream` |
+| Favorite ★ color | The color of the ★ on favorite covers | `#f5c518` |
+| Columns | How many covers stand on one shelf (6–12) | 6 |
+| Item spacing | The gap between covers (20–50) | 20 |
+| 3D tilt | Tilts the top of each cover slightly back | On |
+| Open the right panel (info and tags) when you click a cover | Opens the right panel every time you click a cover | Off |
+| History items to keep | How many items the History tab shows (10–500) | 100 |
 
 ## Good to know
 
 - Only the shelves you can see are loaded, so large collections stay fast.
 - Favorites belong to this skin. They are separate from the app's star rating.
 - History lists items in the order you last opened them, newest first. The app records an item when you open it in the viewer or in an external app.
-- With "Open the right panel on click" off, the right panel still shows the selected archive when you open it with the button at the right edge.
+- With "Open the right panel (info and tags) when you click a cover" off, the right panel still shows the selected archive when you open it with the button at the right edge.
 - When the window is narrow, the gap between covers shrinks first so the number of columns stays the same.
-- The skin's screens and settings are in Japanese only for now.
 
 ## Source
 

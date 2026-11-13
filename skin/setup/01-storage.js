@@ -64,8 +64,10 @@ function loadHistoryItems(opts) {
   const keepScroll = !!(opts && opts.keepScroll)
   if (!keepScroll) historyLoading.value = true
   const max = skinSettings.history_max_items || 100
-  // last_viewed 降順は未閲覧（NULL）が末尾に来るので、先頭から閲覧済みだけを取り出す
-  api.media.searchPaged({ query: '', limit: max, offset: 0, sortKey: 'last_viewed', sortDir: 'desc' })
+  // last_viewed 降順は未閲覧（NULL）が末尾に来るので、先頭から閲覧済みだけを取り出す。
+  // searchPaged には manifest の mediaFilter が付かないので、書庫だけに絞るのはここで書く
+  // （付けないと、ビューアーで見た画像や動画も履歴に混ざる。T187）
+  api.media.searchPaged({ query: 'type:archive', limit: max, offset: 0, sortKey: 'last_viewed', sortDir: 'desc' })
     .then(function (items) {
       historyItems.value = items.filter(function (it) { return it.last_viewed_at })
       if (!keepScroll) vsScrollToTop()
