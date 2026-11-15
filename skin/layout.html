@@ -1,12 +1,7 @@
 <div class="arc-root">
   <div class="arc-topbar">
-    <button class="arc-burger" :class="{ 'arc-burger--open': iconRailOpen }" @click="toggleIconRail()" :title="t('archive.sidePanel')">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-        <rect x="2" y="4"    width="12" height="1.4" rx="0.7" fill="currentColor"/>
-        <rect x="2" y="7.3"  width="12" height="1.4" rx="0.7" fill="currentColor"/>
-        <rect x="2" y="10.6" width="12" height="1.4" rx="0.7" fill="currentColor"/>
-      </svg>
-    </button>
+    <!-- バーガーはコアの部品（T199）。見た目は styles/01-toolbar.css の .arc-burger で上書きする -->
+    <icon-rail-toggle class="arc-burger" />
 
     <div class="arc-toggle-group">
       <button class="arc-toggle" :class="{ 'arc-toggle--active': activeTab === 'all' }" @click="activeTab = 'all'">{{ t('archive.tab.all') }}</button>
