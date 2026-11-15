@@ -27,5 +27,6 @@
   "archive.settings.item3d.label": "3D tilt",
   "archive.settings.openRightPanel.label": "Open the right panel (info and tags) when you click a cover",
   "archive.settings.openRightPanel.description": "Even when this is off, the right panel shows the selected archive if you open it with the button at the right edge. Turn this on to open it automatically on every click",
-  "archive.settings.historyMaxItems.label": "History items to keep"
+  "archive.settings.historyMaxItems.label": "History items to keep",
+  "archive.manifest.description": "A bookshelf-style skin for archive (manga, book) collections."
 }
