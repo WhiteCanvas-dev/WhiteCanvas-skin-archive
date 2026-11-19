@@ -9,6 +9,23 @@
       <button class="arc-toggle" :class="{ 'arc-toggle--active': activeTab === 'history' }" @click="activeTab = 'history'">{{ t('archive.tab.history') }}</button>
     </div>
 
+    <!-- 並び替え（「全て」タブ。T233）。ランダムのときは降順 / 昇順を出さない -->
+    <div v-if="activeTab === 'all'" class="arc-sort">
+      <select class="arc-sort__select" :value="sortKey" :title="t('archive.sort.label')" @change="setSortKey($event.target.value)">
+        <option v-for="o in SORT_OPTIONS" :key="o.value" :value="o.value">{{ t(o.labelKey) }}</option>
+      </select>
+      <button v-if="sortKey !== 'random'" class="arc-sort__dir" @click="toggleSortDir()">
+        {{ sortDir === 'asc' ? t('archive.sort.asc') : t('archive.sort.desc') }}
+      </button>
+    </div>
+
+    <!-- お気に入りの色の絞り込み（お気に入りタブ。T233）。透明の星 = すべて -->
+    <div v-if="activeTab === 'favorites'" class="arc-fav-filter">
+      <button class="arc-fav-filter__btn" :title="t('archive.favoriteFilter')" @click="toggleFilterPicker($event)">
+        <span class="arc-fav-filter__star" :class="{ 'arc-fav-filter__star--all': !favoriteFilter }" :style="favoriteFilter ? { color: starColor(favoriteFilter) } : {}">★</span>
+      </button>
+    </div>
+
     <div class="arc-search" :class="{ 'arc-search--open': searchOpen }">
       <input
         v-if="searchOpen"
@@ -28,6 +45,20 @@
     </div>
   </div>
 
+  <!-- パンくず（T233）: いちばん上 › ソース › フォルダ › …。押したところへ戻る。検索中は今いる場所だけを示す -->
+  <nav v-if="activeTab === 'all'" class="arc-crumbs" :aria-label="t('archive.breadcrumbLabel')">
+    <template v-for="(c, i) in breadcrumbs" :key="c.key">
+      <span v-if="i > 0" class="arc-crumbs__sep">›</span>
+      <button
+        class="arc-crumbs__item"
+        :class="{ 'arc-crumbs__item--current': i === breadcrumbs.length - 1 }"
+        :disabled="i === breadcrumbs.length - 1"
+        @click="onBreadcrumb(c, i === breadcrumbs.length - 1)"
+      >{{ c.label }}</button>
+    </template>
+    <span v-if="isSearching" class="arc-crumbs__note">{{ t('archive.searchingHere') }}</span>
+  </nav>
+
   <div class="arc-body">
 
     <div class="arc-shelf-scroll" @vue:mounted="mountShelfGrid($event.el, $event.el.querySelector('.arc-shelf-grid'))" @click.self="clearSelection()">
@@ -39,21 +70,38 @@
       <div v-else-if="activeTab === 'history' && currentTotalCount === 0" class="arc-empty">{{ t('archive.historyEmpty') }}</div>
 
       <div v-if="activeTab === 'all' && currentTotalCount === 0" class="arc-empty">
-        {{ t('archive.empty') }}
+        {{ currentPlace && !isSearching ? t('archive.folderEmpty') : t('archive.empty') }}
       </div>
 
       <div class="arc-shelf-grid" :style="{ height: vsTotalH(currentTotalCount) + 'px', '--arc-slot-h': arcSlotH + 'px' }" @click.self="clearSelection()">
         <div
           v-for="(item, i) in currentDisplayItems"
-          :key="item ? item.media_id : ('_empty_' + (vs_startIdx + i))"
+          :key="item ? (item.kind === 'folder' ? item.key : item.media_id) : ('_empty_' + (vs_startIdx + i))"
           class="arc-book"
           :style="{ position: 'absolute', left: vsItemLeft(vs_startIdx + i) + 'px', top: vsItemTop(vs_startIdx + i) + 'px', width: vs_colW + 'px' }"
-          :data-tooltip-instant="item ? item.filename.replace(/\.[^/.]+$/, '') : undefined"
         >
-          <template v-if="item">
+          <!-- フォルダ（T233）: 書庫と同じ縦長の透けた長方形 + 下にフォルダ名。クリックで中へ -->
+          <template v-if="item && item.kind === 'folder'">
+            <div class="arc-book__cover arc-folder" :class="{ 'arc-folder--source': item.isSource }" @click="openFolderCard(item)" :title="item.name">
+              <svg class="arc-folder__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path v-if="item.isSource" d="M4 6.5h16v4H4zM4 13.5h16v4H4z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                <path v-else d="M3.5 7.5a1.5 1.5 0 0 1 1.5-1.5h4.2l1.8 2h8a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 17.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+              </svg>
+              <!-- フォルダもお気に入りに入れられる（T233。場所で保存する） -->
+              <button
+                class="arc-book__fav"
+                :class="{ 'arc-book__fav--active': isFavorite(item) }"
+                :style="favoriteStarStyle(item)"
+                @click.stop="openStarPicker(item, $event)"
+                :title="t('archive.favorite')"
+              >★</button>
+            </div>
+            <p class="arc-book__title" @mouseenter="onTitleEnter(item, $event)" @mouseleave="onTitleLeave()">{{ item.name }}</p>
+          </template>
+          <template v-else-if="item">
             <div
               class="arc-book__cover"
-              :class="{ 'arc-book__cover--3d': skinSettings.item_3d, 'arc-book__cover--selected': selectedItem && selectedItem.media_id === item.media_id }"
+              :class="{ 'arc-book__cover--3d': skinSettings.item_3d, 'arc-book__cover--image': item.media_type === 'image', 'arc-book__cover--selected': selectedItem && selectedItem.media_id === item.media_id }"
               :style="skinSettings.item_3d ? { transform: 'perspective(420px) rotateX(' + bookTilt(item.media_id) + 'deg)' } : {}"
               @click="selectItem(item)"
               @dblclick="onCardOpen(item)"
@@ -67,12 +115,19 @@
               />
               <button
                 class="arc-book__fav"
-                :class="{ 'arc-book__fav--active': isFavorite(item.media_id) }"
-                @click.stop="toggleFavorite(item.media_id)"
+                :class="{ 'arc-book__fav--active': isFavorite(item) }"
+                :style="favoriteStarStyle(item)"
+                @click.stop="openStarPicker(item, $event)"
                 :title="t('archive.favorite')"
               >★</button>
             </div>
-            <p class="arc-book__title">{{ item.filename.replace(/\.[^/.]+$/, '') }}</p>
+            <!-- 拡張子を表示するときは、前の部分だけを省いて拡張子はいつも見せる（T233） -->
+            <p
+              class="arc-book__title"
+              :class="{ 'arc-book__title--ext': skinSettings.show_extension && fileExt(item.filename) }"
+              @mouseenter="onTitleEnter(item, $event)"
+              @mouseleave="onTitleLeave()"
+            ><template v-if="skinSettings.show_extension && fileExt(item.filename)"><span class="arc-book__title-base">{{ fileBase(item.filename) }}</span><span class="arc-book__title-ext">{{ fileExt(item.filename) }}</span></template><template v-else>{{ fileBase(item.filename) }}</template></p>
           </template>
           <div v-else class="arc-book__skeleton"></div>
         </div>
@@ -80,5 +135,32 @@
 
     </div>
 
+  </div>
+  <!-- ★の色のポップアップ（T233）: 色付きの星が横に並び、押した色でお気に入りに入れる。入っていれば「外す」も -->
+  <div v-if="starPicker" class="arc-star-picker arc-star-picker--floating" :style="{ left: starPicker.x + 'px', top: starPicker.y + 'px' }">
+    <button
+      v-for="c in STAR_COLORS" :key="c.key"
+      class="arc-star-picker__star"
+      :class="{ 'arc-star-picker__star--current': favoriteColorKey(starPicker.item) === c.key }"
+      :style="{ color: c.color }"
+      :title="t('archive.starColor.' + c.key)"
+      @click="pickStar(c.key)"
+    >★</button>
+    <button v-if="isFavorite(starPicker.item)" class="arc-star-picker__remove" :title="t('archive.unfavorite')" @click="pickStar(null)">✕</button>
+  </div>
+  <!-- 省かれた名前の全文（T233） -->
+  <div v-if="nameTip" class="arc-name-tip" :style="nameTip.style">{{ nameTip.text }}</div>
+  <!-- お気に入りの色の絞り込みのメニュー（T233）: 縦に並べる。透明の星 = すべて -->
+  <div v-if="filterPicker" class="arc-fav-filter-menu" :style="{ left: filterPicker.x + 'px', top: filterPicker.y + 'px' }">
+    <button class="arc-fav-filter-menu__item" :class="{ 'arc-fav-filter-menu__item--current': !favoriteFilter }" :title="t('archive.favoriteFilterAll')" @click="setFavoriteFilter(null)">
+      <span class="arc-fav-filter-menu__star arc-star-picker__star--all">★</span>
+    </button>
+    <button
+      v-for="c in STAR_COLORS" :key="c.key"
+      class="arc-fav-filter-menu__item"
+      :class="{ 'arc-fav-filter-menu__item--current': favoriteFilter === c.key }"
+      :title="t('archive.starColor.' + c.key)"
+      @click="setFavoriteFilter(c.key)"
+    ><span class="arc-fav-filter-menu__star" :style="{ color: c.color }">★</span></button>
   </div>
 </div>

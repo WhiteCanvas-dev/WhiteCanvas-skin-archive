@@ -161,3 +161,36 @@ function bookTilt(mediaId) {
   const jitter = 2   // 個体差の幅
   return Math.round((base + t * jitter) * 10) / 10
 }
+
+// ── 名前の表示（T233） ─────────────────────────────────────────
+// 拡張子（先頭の . を含む。無ければ ''）と、それより前の部分
+function fileExt(name) {
+  const m = /\.[^/.\\]+$/.exec(name || '')
+  return m && m.index > 0 ? m[0] : ''
+}
+function fileBase(name) {
+  const ext = fileExt(name)
+  return ext ? name.slice(0, name.length - ext.length) : (name || '')
+}
+// カードの下に出す名前（設定「拡張子を表示する」がオフなら拡張子を除く）。ツールチップの全文にも使う
+function displayName(item) {
+  if (!item) return ''
+  if (item.kind === 'folder') return item.name
+  return skinSettings.show_extension ? item.filename : fileBase(item.filename)
+}
+
+// 名前が省かれているときだけ、マウスを乗せると全文を出す（Skin の中は iframe で、本体のツールチップの層が届かないので自前で出す）
+const nameTip = ref(null)   // { text, x, y } か null
+function onTitleEnter(item, e) {
+  const el = e.currentTarget
+  const base = el.querySelector('.arc-book__title-base')
+  const cut = (base && base.scrollWidth > base.clientWidth + 1) || el.scrollWidth > el.clientWidth + 1
+  if (!cut) return
+  const r = el.getBoundingClientRect()
+  // 名前の左端にそろえて出す。右に収まらない（全文の幅の上限 480px）ときは右端にそろえる（中央にそろえると端のカードで切れた）
+  const style = r.left + 480 > window.innerWidth - 8
+    ? { right: Math.max(8, window.innerWidth - r.right) + 'px', top: (r.top - 6) + 'px' }
+    : { left: Math.max(8, r.left) + 'px', top: (r.top - 6) + 'px' }
+  nameTip.value = { text: displayName(item), style: style }
+}
+function onTitleLeave() { nameTip.value = null }

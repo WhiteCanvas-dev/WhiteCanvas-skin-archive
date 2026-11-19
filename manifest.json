@@ -1,7 +1,7 @@
 {
   "id": "skin-archive",
   "name": "Archive Shelf",
-  "version": "0.2.10",
+  "version": "0.3.0",
   "minAppVersion": "0.1.0",
   "description": "アーカイブ（漫画・書庫）コレクション向け本棚風スキン",
   "descriptionKey": "archive.manifest.description",
@@ -169,13 +169,6 @@
         }
       }
     },
-    "star_color": {
-      "type": "color",
-      "css_var": "--skin-star-color",
-      "default": "#f5c518",
-      "label": "お気に入り★の色",
-      "labelKey": "archive.settings.starColor.label"
-    },
     "grid_cols": {
       "type": "number",
       "label": "列数",
@@ -197,6 +190,14 @@
       "label": "立体的な傾き演出（3D）",
       "labelKey": "archive.settings.item3d.label",
       "default": true
+    },
+    "show_extension": {
+      "type": "toggle",
+      "label": "拡張子を表示する",
+      "labelKey": "archive.settings.showExtension.label",
+      "description": "名前に拡張子（.zip / .png など）も出す。長い名前は前の部分を省いて、拡張子はいつも見せる",
+      "descriptionKey": "archive.settings.showExtension.description",
+      "default": false
     },
     "open_right_panel": {
       "type": "toggle",
