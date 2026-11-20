@@ -61,8 +61,18 @@ const currentPlace = computed(function () {
 
 // ── ソースとフォルダの一覧 ──────────────────────────────────────
 const sourceList = ref([])
-// libraryId → フォルダの一覧（中間のフォルダを補ったもの）
+// libraryId → ソース全体のフォルダの一覧（中間のフォルダを補ったもの）。名前で検索するときだけ使う
+// （ソースの全ファイルを読むので、ふだんの移動では読まない。T234）
 const folderMap = ref({})
+// 今いる場所ごとの直下のフォルダ（api.source.childFolders。直下の数だけ読む。T234）。キーは _placeKey
+const childMap = ref({})
+// storagePath のうちソースより上の部分（例 'picture\'。ソースがストレージの直下なら ''）。パンくずに使う。
+// ソースの一覧の relative_root から出す。ソースが見つからなければ undefined
+function _rootPrefix(libraryId) {
+  const s = sourceList.value.find(function (x) { return x.library_id === libraryId })
+  if (!s || typeof s.relative_root !== 'string') return undefined
+  return s.relative_root ? s.relative_root + '\\' : ''
+}
 
 function _loadSources() {
   return api.source.list().then(function (list) { sourceList.value = list || [] }).catch(function () { sourceList.value = [] })
@@ -104,16 +114,25 @@ function _loadFolders(libraryId) {
   }).catch(function () {})
 }
 
-// 今いる場所のソースのフォルダを読む（まだ読んでいなければ）
-watch(currentPlace, function (place) {
-  if (place && !folderMap.value[place.libraryId]) _loadFolders(place.libraryId)
-}, { immediate: true })
+function _placeKey(libraryId, storagePath) {
+  return libraryId + '\u0000' + (storagePath || '').toLowerCase()
+}
+function _loadChildren(libraryId, storagePath) {
+  return api.source.childFolders(libraryId, storagePath || '').then(function (list) {
+    list = list || []
+    const next = Object.assign({}, childMap.value)
+    next[_placeKey(libraryId, storagePath)] = list
+    childMap.value = next
+  }).catch(function () {})
+}
+// 今いる場所の直下のフォルダを読む（まだ読んでいなければ）
+function _loadPlace(place) {
+  if (!place) return
+  if (!childMap.value[_placeKey(place.libraryId, place.storagePath)]) _loadChildren(place.libraryId, place.storagePath)
+}
+watch(currentPlace, _loadPlace, { immediate: true })
 _loadSources()
 
-function _parentRel(relPath) {
-  const idx = Math.max(relPath.lastIndexOf('/'), relPath.lastIndexOf('\\'))
-  return idx > 0 ? relPath.slice(0, idx) : ''
-}
 const _nameCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
 
 // 今いる場所の直下のフォルダ（いちばん上ならソース）。名前順。カードに使う形 { kind: 'folder', ... }
@@ -125,16 +144,7 @@ const childFolders = computed(function () {
         return { kind: 'folder', key: 'src:' + s.library_id, name: s.name || s.full_path, libraryId: s.library_id, storagePath: '', relPath: '', isSource: true }
       })
   }
-  const list = folderMap.value[place.libraryId] || []
-  const here = place.storagePath.toLowerCase()
-  return list
-    .filter(function (f) {
-      if (!here) return _parentRel(f.relPath) === ''
-      // 親のストレージのパス（ソースの接頭辞 + 親の relPath）が今いる場所と同じもの
-      const prefix = f.storagePath.slice(0, f.storagePath.length - f.relPath.length)
-      const parentRel = _parentRel(f.relPath)
-      return parentRel !== '' && (prefix + parentRel).toLowerCase() === here
-    })
+  return (childMap.value[_placeKey(place.libraryId, place.storagePath)] || [])
     .map(function (f) {
       return { kind: 'folder', key: 'dir:' + f.libraryId + ':' + f.storagePath, name: f.name, libraryId: f.libraryId, storagePath: f.storagePath, relPath: f.relPath, isSource: false }
     })
@@ -171,21 +181,21 @@ const breadcrumbs = computed(function () {
   if (!place) return crumbs
   crumbs.push({ key: 'src', label: _sourceName(place.libraryId), target: { libraryId: place.libraryId, storagePath: '' } })
   if (!place.storagePath) return crumbs
-  const list = folderMap.value[place.libraryId] || []
-  const here = place.storagePath.toLowerCase()
-  const cur = list.find(function (f) { return f.storagePath.toLowerCase() === here })
-  if (!cur) {
-    // 一覧をまだ読んでいない・見つからない。パスの最後の名前だけ出す
-    const idx = Math.max(place.storagePath.lastIndexOf('/'), place.storagePath.lastIndexOf('\\'))
-    crumbs.push({ key: 'cur', label: place.storagePath.slice(idx + 1), target: place })
+  const here = place.storagePath
+  const prefix = _rootPrefix(place.libraryId)
+  if (prefix === undefined || here.length <= prefix.length || here.slice(0, prefix.length).toLowerCase() !== prefix.toLowerCase()) {
+    // ソースの一覧をまだ読んでいない・ソースの外のパス。パスの最後の名前だけ出す
+    const idx = Math.max(here.lastIndexOf('/'), here.lastIndexOf('\\'))
+    crumbs.push({ key: 'cur', label: here.slice(idx + 1), target: place })
     return crumbs
   }
-  const prefix = cur.storagePath.slice(0, cur.storagePath.length - cur.relPath.length)
-  const parts = cur.relPath.split(/[\/\\]/)
-  let rel = ''
-  parts.forEach(function (name, i) {
-    rel = i === 0 ? name : rel + cur.relPath.charAt(rel.length) + name
-    crumbs.push({ key: 'f' + i, label: name, target: { libraryId: place.libraryId, storagePath: prefix + rel, name: name } })
+  // ソースからの相対パスを区切りごとに辿る（区切りの文字はパスのまま使う）
+  const rel = here.slice(prefix.length)
+  let pos = 0
+  rel.split(/[\/\\]/).forEach(function (name, i) {
+    pos += name.length
+    crumbs.push({ key: 'f' + i, label: name, target: { libraryId: place.libraryId, storagePath: prefix + rel.slice(0, pos), name: name } })
+    pos += 1
   })
   return crumbs
 })
@@ -194,10 +204,19 @@ function onBreadcrumb(crumb, isLast) {
   goToPlace(crumb.target)
 }
 
-// ライブラリが変わったら（フォルダが増えた・消えた）、ソースとフォルダを読み直す
+// ライブラリが変わったら（フォルダが増えた・消えた）、ソースと今いる場所の直下のフォルダを読み直す。
+// ほかの場所の直下は捨てて、行ったときに読み直す。ソース全体のフォルダの一覧は、名前で検索している間だけ読み直す
+// （スキャンの間は何度も届くので、ソースの全ファイルを読む一覧をそのたびに作らない。T234）
 function reloadPlaces() {
   _loadSources()
+  // 今いる場所の分は読み直すまで残す（消すとフォルダのカードが一度消え、取り直しでスクロール位置が先頭に戻る）
+  const place = currentPlace.value
+  const keep = place ? _placeKey(place.libraryId, place.storagePath) : null
+  const next = {}
+  if (keep && childMap.value[keep]) next[keep] = childMap.value[keep]
+  childMap.value = next
+  if (place) _loadChildren(place.libraryId, place.storagePath)
   const libs = Object.keys(folderMap.value)
   folderMap.value = {}
-  libs.forEach(function (id) { _loadFolders(id) })
+  if (searchWords.value.length) libs.forEach(function (id) { _loadFolders(id) })
 }

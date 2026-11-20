@@ -119,21 +119,25 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 2px 4px;
-  padding: 6px 16px;
+  gap: 0 2px;
+  padding: 2px 16px;
   background: var(--skin-overlay, rgba(255, 255, 255, 0.35));
   backdrop-filter: blur(4px);
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
   flex-shrink: 0;
-  font-size: 13px;
+  font-size: 11px;
+  line-height: 1.4;
 }
 .arc-crumbs__item {
   border: none;
   background: transparent;
   color: var(--skin-text-secondary, #555);
-  padding: 2px 6px;
-  border-radius: 4px;
+  padding: 1px 5px;
+  border-radius: 3px;
   cursor: pointer;
+  /* ボタンは文字の大きさを受け継がないので、欄の大きさに合わせる */
+  font-size: inherit;
+  line-height: inherit;
   max-width: 260px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -155,7 +159,7 @@
 .arc-crumbs__note {
   margin-left: 8px;
   color: var(--skin-text-secondary, #666);
-  font-size: 12px;
+  font-size: 10px;
 }
 
 /* 並び替え（「全て」タブ。T233） */
