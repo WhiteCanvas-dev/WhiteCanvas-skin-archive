@@ -25,7 +25,10 @@ A skin that lines up your archives (comics and other archive files) like books o
 | Breadcrumb | Go back to that location |
 | ★ on a folder, archive, or image | Opens a popup of colored stars; the one you click adds it to favorites in that color (10 colors). If it is already a favorite, change the color or remove it. In Favorites, folders come first, and clicking one opens it in All |
 | Sort (All tab) | Name, Date modified, Size, Date added, View count, Last viewed, Rating, Random. Everything except Random can be ascending or descending. Folders always come first (by name, following a descending name sort or Random) |
-| Star button (Favorites tab) | Filter by ★ color. The clear star shows all |
+| Star button (Favorites tab) | Filter by ★ color. The clear star shows all. A group is shown if it contains a match |
+| Sort (Favorites tab) | Manual, Date added, Name. Date added and Name can be ascending or descending. Except in Manual, folders and groups come first |
+| Drag a favorite (Favorites tab) | Drop it on the middle of another card to make a group (like a folder on iOS); drop it on a group to add it. In Manual, drop it on the edge of a card or in a gap to move it there |
+| Click a group | Shows its contents on a translucent panel. Click the name to rename it. In Manual you can reorder inside it, and dragging an item outside the panel takes it out of the group |
 | Right-click a cover | Show the app's context menu |
 | Tabs at the top | Switch between All, Favorites, and History |
 | Magnifier button | Open or close the search box (<kbd>Esc</kbd> also closes it) |
@@ -40,7 +43,10 @@ Change these under Settings → Skin → Archive Shelf.
 
 | Setting | What it controls | Default |
 |---|---|---|
+| Show background image | When off, the background is filled with the color below instead | On |
 | Background image | `light_oak` / `antique_oak` / `mahogany` / `dark_walnut` | `light_oak` |
+| Background color when the image is off | Black / White / Custom | Black |
+| Custom color | The background color for Custom | `#2b2b2b` |
 | Color theme | Light: `cream` / `sage` / `snow`, dark: `ember` / `gold` / `forest` | `cream` |
 | Columns | How many covers stand on one shelf (6–12) | 6 |
 | Item spacing | The gap between covers (20–50) | 20 |
@@ -53,6 +59,7 @@ Change these under Settings → Skin → Archive Shelf.
 
 - Only the shelves you can see are loaded, so large collections stay fast.
 - Favorites belong to this skin. They are separate from the app's star rating.
+- The favorites sort, the manual order, and groups are saved in your profile and stay as they are the next time you start the app. Favorites that are not in the manual order yet (such as new ones) go at the end. A group cannot contain another group.
 - History lists items in the order you last opened them, newest first. The app records an item when you open it in the viewer or in an external app.
 - With "Open the right panel (info and tags) when you click a cover" off, the right panel still shows the selected archive when you open it with the button at the right edge.
 - When the window is narrow, the gap between covers shrinks first so the number of columns stays the same.

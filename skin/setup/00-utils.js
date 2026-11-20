@@ -17,6 +17,17 @@ function formatDate(iso) {
   })
 }
 
+// ── 背景（T235） ──────────────────────────────────────────────
+// 「背景画像を表示する」がオフなら、画像を消して黒・白・カスタムカラーで塗る。.arc-root の CSS（テーマの
+// --skin-bg-image / --skin-bg-base）より強いように、ルートの style で上書きする
+const BG_FILL_COLORS = { black: '#000000', white: '#ffffff' }
+const rootBgStyle = computed(function () {
+  if (skinSettings.background_image_enabled !== false) return {}
+  const fill = skinSettings.background_fill || 'black'
+  const color = fill === 'custom' ? (skinSettings.background_custom_color || '#2b2b2b') : (BG_FILL_COLORS[fill] || BG_FILL_COLORS.black)
+  return { backgroundImage: 'none', backgroundColor: color }
+})
+
 // ── 仮想スクロール（extensions/templates/virtual-scroll.js を書影カード用に調整） ──
 // 書影は縦長（2:3 相当）なので、行高は列幅から縦長比率で算出する
 // 列間の間隔（アイテムの間隔設定）は動的、行間は棚板の描画幅を確保するため固定
@@ -175,7 +186,7 @@ function fileBase(name) {
 // カードの下に出す名前（設定「拡張子を表示する」がオフなら拡張子を除く）。ツールチップの全文にも使う
 function displayName(item) {
   if (!item) return ''
-  if (item.kind === 'folder') return item.name
+  if (item.kind === 'folder' || item.kind === 'group') return item.name
   return skinSettings.show_extension ? item.filename : fileBase(item.filename)
 }
 

@@ -88,7 +88,8 @@ function setFavorite(item, colorKey) {
     const rest = favoriteFolders.value.filter(function (f) { return f.key !== item.key })
     if (colorKey) {
       const prev = favoriteFolders.value.find(function (f) { return f.key === item.key })
-      const entry = { key: item.key, libraryId: item.libraryId, storagePath: item.storagePath, name: item.name, isSource: !!item.isSource, color: colorKey }
+      // added: お気に入りに入れた時刻（並び替えの「追加順」でまとめと比べるため。T235。以前のお気に入りには無い）
+      const entry = { key: item.key, libraryId: item.libraryId, storagePath: item.storagePath, name: item.name, isSource: !!item.isSource, color: colorKey, added: prev ? (prev.added || 0) : Date.now() }
       // 色を変えるだけなら並び（追加順）は変えない
       favoriteFolders.value = prev ? favoriteFolders.value.map(function (f) { return f.key === item.key ? entry : f }) : rest.concat([entry])
     } else {
@@ -105,6 +106,8 @@ function setFavorite(item, colorKey) {
     }
     _persistFavorites()
   }
+  // 外したら、手動の並びとまとめからも消す（入れ直したときに前の場所に戻らないように。T235）
+  if (!colorKey) removeFromFavoriteLayout(favoriteKey(item))
   if (activeTab.value === 'favorites') loadFavoriteItems({ keepScroll: true })
 }
 
@@ -130,7 +133,8 @@ document.addEventListener('mousedown', function (e) {
   starPicker.value = null
 }, true)
 document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape' && starPicker.value) { starPicker.value = null; e.stopPropagation() }
+  // stopImmediatePropagation: まとめのモーダル（01b-arrange.js）の Esc より先に、ポップアップだけを閉じる
+  if (e.key === 'Escape' && starPicker.value) { starPicker.value = null; e.stopPropagation(); e.stopImmediatePropagation() }
 }, true)
 
 // お気に入りタブの色の絞り込み（T233）。null = すべて
@@ -156,19 +160,14 @@ document.addEventListener('mousedown', function (e) {
   if (e.target.closest && e.target.closest('.arc-fav-filter, .arc-fav-filter-menu')) return
   filterPicker.value = null
 }, true)
-// 絞り込んだあとのお気に入り（お気に入りタブの表示に使う）
-const filteredFavoriteItems = computed(function () {
-  const key = favoriteFilter.value
-  if (!key) return favoriteItems.value
-  return favoriteItems.value.filter(function (item) { return favoriteColorKey(item) === key })
-})
+// お気に入りタブに並べるもの（絞り込み・並び替え・まとめ）は 01b-arrange.js の filteredFavoriteItems
 
-// お気に入りタブ: フォルダ（新しいお気に入りが先頭）→ 書庫と画像（同じく）。
+// お気に入りタブの元になる、お気に入り全部（フォルダ + 書庫と画像）。並びは 01b-arrange.js が決める。
 // opts.keepScroll: ライブラリの変化で取り直すとき（T167）・★を変えたときはスクロール位置を保つ
 function loadFavoriteItems(opts) {
   const keepScroll = !!(opts && opts.keepScroll)
   const folders = favoriteFolders.value.slice().reverse().map(function (f) {
-    return { kind: 'folder', key: f.key, name: f.name, libraryId: f.libraryId, storagePath: f.storagePath || '', isSource: !!f.isSource }
+    return { kind: 'folder', key: f.key, name: f.name, libraryId: f.libraryId, storagePath: f.storagePath || '', isSource: !!f.isSource, added: f.added || 0 }
   })
   const ids = Array.from(favoriteIds)
   if (ids.length === 0) { favoriteItems.value = folders; vsRecalcNow(); return }

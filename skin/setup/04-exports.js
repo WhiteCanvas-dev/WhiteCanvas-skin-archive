@@ -15,6 +15,13 @@ return {
   STAR_COLORS, starColor, favoriteColorKey, favoriteStarStyle, starPicker, openStarPicker, closeStarPicker, pickStar,
   favoriteFilter, filterPicker, toggleFilterPicker, setFavoriteFilter,
   SORT_OPTIONS, sortKey, sortDir, setSortKey, toggleSortDir,
+  // 背景（T235）
+  rootBgStyle,
+  // お気に入りの並び替え・手動の並び・まとめ（T235）
+  FAV_SORT_OPTIONS, favSortKey, favSortDir, setFavSortKey, toggleFavSortDir, favoriteKey,
+  openGroup, openGroupModal, closeGroupModal, groupRenaming, groupNameDraft, startGroupRename, commitGroupRename,
+  onGroupMemberClick, onGroupMemberOpen,
+  favDrag, onFavPointerDown, favCardClass, favInsertStyle, memberInsertClass, groupDragOut,
   // 閲覧履歴
   historyItems, historyLoading,
   // タブ・検索・表示アイテム

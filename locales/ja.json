@@ -57,5 +57,20 @@
   "archive.starColor.brown": "茶",
   "archive.starColor.gray": "灰",
   "archive.settings.showExtension.label": "拡張子を表示する",
-  "archive.settings.showExtension.description": "名前に拡張子（.zip / .png など）も出す。長い名前は前の部分を省いて、拡張子はいつも見せる"
+  "archive.settings.showExtension.description": "名前に拡張子（.zip / .png など）も出す。長い名前は前の部分を省いて、拡張子はいつも見せる",
+  "archive.settings.backgroundImageEnabled.label": "背景画像を表示する",
+  "archive.settings.backgroundFill.label": "背景画像がオフのときの色",
+  "archive.settings.backgroundFill.black": "黒",
+  "archive.settings.backgroundFill.white": "白",
+  "archive.settings.backgroundFill.custom": "カスタム",
+  "archive.settings.backgroundCustomColor.label": "カスタムカラー",
+  "archive.settings.backgroundCustomColor.description": "背景画像がオフで「カスタム」のときの背景の色",
+  "archive.favSort.manual": "手動",
+  "archive.favSort.added": "追加順",
+  "archive.favSort.name": "名前",
+  "archive.group.defaultName": "まとめ",
+  "archive.group.rename": "名前を変える",
+  "archive.group.close": "閉じる",
+  "archive.group.count": "{n} 件",
+  "archive.group.dragOutHint": "外へドラッグすると、まとめから取り出せます"
 }

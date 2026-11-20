@@ -1,7 +1,7 @@
 {
   "id": "skin-archive",
   "name": "Archive Shelf",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "minAppVersion": "0.1.0",
   "description": "アーカイブ（漫画・書庫）コレクション向け本棚風スキン",
   "descriptionKey": "archive.manifest.description",
@@ -13,6 +13,12 @@
     "mediaType": "archive"
   },
   "settings": {
+    "background_image_enabled": {
+      "type": "toggle",
+      "label": "背景画像を表示する",
+      "labelKey": "archive.settings.backgroundImageEnabled.label",
+      "default": true
+    },
     "background_image": {
       "type": "theme",
       "label": "背景画像",
@@ -52,6 +58,38 @@
           }
         }
       }
+    },
+    "background_fill": {
+      "type": "select",
+      "display": "segment",
+      "label": "背景画像がオフのときの色",
+      "labelKey": "archive.settings.backgroundFill.label",
+      "default": "black",
+      "options": [
+        {
+          "label": "黒",
+          "labelKey": "archive.settings.backgroundFill.black",
+          "value": "black"
+        },
+        {
+          "label": "白",
+          "labelKey": "archive.settings.backgroundFill.white",
+          "value": "white"
+        },
+        {
+          "label": "カスタム",
+          "labelKey": "archive.settings.backgroundFill.custom",
+          "value": "custom"
+        }
+      ]
+    },
+    "background_custom_color": {
+      "type": "color",
+      "label": "カスタムカラー",
+      "labelKey": "archive.settings.backgroundCustomColor.label",
+      "description": "背景画像がオフで「カスタム」のときの背景の色",
+      "descriptionKey": "archive.settings.backgroundCustomColor.description",
+      "default": "#2b2b2b"
     },
     "color_theme": {
       "type": "theme",

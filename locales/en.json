@@ -57,5 +57,20 @@
   "archive.starColor.brown": "Brown",
   "archive.starColor.gray": "Gray",
   "archive.settings.showExtension.label": "Show file extensions",
-  "archive.settings.showExtension.description": "Show the extension (.zip, .png, ...) in names. Long names are shortened before the extension so it always stays visible"
+  "archive.settings.showExtension.description": "Show the extension (.zip, .png, ...) in names. Long names are shortened before the extension so it always stays visible",
+  "archive.settings.backgroundImageEnabled.label": "Show background image",
+  "archive.settings.backgroundFill.label": "Background color when the image is off",
+  "archive.settings.backgroundFill.black": "Black",
+  "archive.settings.backgroundFill.white": "White",
+  "archive.settings.backgroundFill.custom": "Custom",
+  "archive.settings.backgroundCustomColor.label": "Custom color",
+  "archive.settings.backgroundCustomColor.description": "Background color used when the image is off and \"Custom\" is selected",
+  "archive.favSort.manual": "Manual",
+  "archive.favSort.added": "Date added",
+  "archive.favSort.name": "Name",
+  "archive.group.defaultName": "Group",
+  "archive.group.rename": "Rename",
+  "archive.group.close": "Close",
+  "archive.group.count": "{n} items",
+  "archive.group.dragOutHint": "Drag an item outside to take it out of the group"
 }

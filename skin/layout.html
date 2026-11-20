@@ -1,4 +1,4 @@
-<div class="arc-root">
+<div class="arc-root" :class="{ 'arc-root--dragging': favDrag && favDrag.active }" :style="rootBgStyle">
   <div class="arc-topbar">
     <!-- バーガーはコアの部品（T199）。見た目は styles/01-toolbar.css の .arc-burger で上書きする -->
     <icon-rail-toggle class="arc-burger" />
@@ -16,6 +16,16 @@
       </select>
       <button v-if="sortKey !== 'random'" class="arc-sort__dir" @click="toggleSortDir()">
         {{ sortDir === 'asc' ? t('archive.sort.asc') : t('archive.sort.desc') }}
+      </button>
+    </div>
+
+    <!-- 並び替え（お気に入りタブ。T235）: 手動・追加順・名前。手動はドラッグ & ドロップで並べる -->
+    <div v-if="activeTab === 'favorites'" class="arc-sort">
+      <select class="arc-sort__select" :value="favSortKey" :title="t('archive.sort.label')" @change="setFavSortKey($event.target.value)">
+        <option v-for="o in FAV_SORT_OPTIONS" :key="o.value" :value="o.value">{{ t(o.labelKey) }}</option>
+      </select>
+      <button v-if="favSortKey !== 'manual'" class="arc-sort__dir" @click="toggleFavSortDir()">
+        {{ favSortDir === 'asc' ? t('archive.sort.asc') : t('archive.sort.desc') }}
       </button>
     </div>
 
@@ -74,15 +84,46 @@
       </div>
 
       <div class="arc-shelf-grid" :style="{ height: vsTotalH(currentTotalCount) + 'px', '--arc-slot-h': arcSlotH + 'px' }" @click.self="clearSelection()">
+        <!-- ドラッグで入れる位置（お気に入りの手動の並び。T235） -->
+        <div v-if="favInsertStyle" class="arc-insert-bar" :style="favInsertStyle"></div>
         <div
           v-for="(item, i) in currentDisplayItems"
-          :key="item ? (item.kind === 'folder' ? item.key : item.media_id) : ('_empty_' + (vs_startIdx + i))"
+          :key="item ? (item.key || item.media_id) : ('_empty_' + (vs_startIdx + i))"
           class="arc-book"
+          :class="favCardClass(item)"
           :style="{ position: 'absolute', left: vsItemLeft(vs_startIdx + i) + 'px', top: vsItemTop(vs_startIdx + i) + 'px', width: vs_colW + 'px' }"
         >
+          <!-- まとめ（お気に入り。T235）: 中の 4 つを小さく並べた長方形 + 下に名前。クリックで半透明のモーダル -->
+          <template v-if="item && item.kind === 'group'">
+            <div
+              class="arc-book__cover arc-group-cover"
+              :class="{ 'arc-book__cover--3d': skinSettings.item_3d }"
+              :style="skinSettings.item_3d ? { transform: 'perspective(420px) rotateX(' + bookTilt(item.key) + 'deg)' } : {}"
+              @click="openGroupModal(item)"
+              @pointerdown="onFavPointerDown(item, $event)"
+            >
+              <div class="arc-group-cover__grid">
+                <div v-for="m in item.members.slice(0, 4)" :key="favoriteKey(m)" class="arc-group-cover__cell">
+                  <svg v-if="m.kind === 'folder'" class="arc-group-cover__folder" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M3.5 7.5a1.5 1.5 0 0 1 1.5-1.5h4.2l1.8 2h8a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 17.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                  </svg>
+                  <img v-else :src="'http://thumb.localhost/media/' + m.media_id + '?v=' + thumbVersion(m.media_id)" loading="lazy" draggable="false" />
+                </div>
+              </div>
+            </div>
+            <p class="arc-book__title" @mouseenter="onTitleEnter(item, $event)" @mouseleave="onTitleLeave()">{{ item.name }}</p>
+          </template>
           <!-- フォルダ（T233）: 書庫と同じ縦長の透けた長方形 + 下にフォルダ名。クリックで中へ -->
-          <template v-if="item && item.kind === 'folder'">
-            <div class="arc-book__cover arc-folder" :class="{ 'arc-folder--source': item.isSource }" @click="openFolderCard(item)" :title="item.name">
+          <template v-else-if="item && item.kind === 'folder'">
+            <!-- 立体的な傾き（設定 item_3d）は書庫と同じ。フォルダは key で角度に個体差を付ける（T235） -->
+            <div
+              class="arc-book__cover arc-folder"
+              :class="{ 'arc-folder--source': item.isSource, 'arc-book__cover--3d': skinSettings.item_3d }"
+              :style="skinSettings.item_3d ? { transform: 'perspective(420px) rotateX(' + bookTilt(item.key) + 'deg)' } : {}"
+              @click="openFolderCard(item)"
+              @pointerdown="onFavPointerDown(item, $event)"
+              :title="item.name"
+            >
               <svg class="arc-folder__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path v-if="item.isSource" d="M4 6.5h16v4H4zM4 13.5h16v4H4z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
                 <path v-else d="M3.5 7.5a1.5 1.5 0 0 1 1.5-1.5h4.2l1.8 2h8a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 17.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
@@ -106,6 +147,7 @@
               @click="selectItem(item)"
               @dblclick="onCardOpen(item)"
               @contextmenu.prevent="onItemContextMenu(item, $event)"
+              @pointerdown="onFavPointerDown(item, $event)"
             >
               <img
                 :src="'http://thumb.localhost/media/' + item.media_id + '?v=' + thumbVersion(item.media_id)"
@@ -135,6 +177,67 @@
 
     </div>
 
+  </div>
+  <!-- まとめの中身（お気に入り。T235）: 半透明のモーダル。名前を押すと変えられる。外へドラッグすると取り出す -->
+  <div v-if="openGroup" class="arc-group-modal" :class="{ 'arc-group-modal--drag-out': groupDragOut }" @click.self="closeGroupModal()">
+    <div class="arc-group-modal__panel">
+      <div class="arc-group-modal__head">
+        <input
+          v-if="groupRenaming"
+          v-model="groupNameDraft"
+          class="arc-group-modal__name-input"
+          type="text"
+          maxlength="80"
+          @keydown.enter="commitGroupRename()"
+          @blur="commitGroupRename()"
+          @vue:mounted="$event.el.focus(); $event.el.select()"
+        />
+        <button v-else class="arc-group-modal__name" :title="t('archive.group.rename')" @click="startGroupRename()">{{ openGroup.name }}<span class="arc-group-modal__pen" aria-hidden="true">✎</span></button>
+        <span class="arc-group-modal__count">{{ t('archive.group.count', { n: openGroup.members.length }) }}</span>
+        <button class="arc-group-modal__close" :title="t('archive.group.close')" @click="closeGroupModal()">✕</button>
+      </div>
+      <div class="arc-group-modal__grid" :style="{ '--arc-member-w': Math.min(vs_colW, 180) + 'px' }">
+        <div
+          v-for="(m, i) in openGroup.members"
+          :key="favoriteKey(m)"
+          class="arc-book arc-group-member"
+          :class="memberInsertClass(i)"
+          :data-member-index="i"
+        >
+          <div
+            v-if="m.kind === 'folder'"
+            class="arc-book__cover arc-folder"
+            :title="m.name"
+            @click="onGroupMemberClick(m)"
+            @pointerdown="onFavPointerDown(m, $event, openGroup.gid)"
+          >
+            <svg class="arc-folder__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M3.5 7.5a1.5 1.5 0 0 1 1.5-1.5h4.2l1.8 2h8a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 17.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            </svg>
+            <button class="arc-book__fav" :class="{ 'arc-book__fav--active': isFavorite(m) }" :style="favoriteStarStyle(m)" @click.stop="openStarPicker(m, $event)" :title="t('archive.favorite')">★</button>
+          </div>
+          <div
+            v-else
+            class="arc-book__cover"
+            :class="{ 'arc-book__cover--image': m.media_type === 'image', 'arc-book__cover--selected': selectedItem && selectedItem.media_id === m.media_id }"
+            @click="onGroupMemberClick(m)"
+            @dblclick="onGroupMemberOpen(m)"
+            @contextmenu.prevent="onItemContextMenu(m, $event)"
+            @pointerdown="onFavPointerDown(m, $event, openGroup.gid)"
+          >
+            <img :src="'http://thumb.localhost/media/' + m.media_id + '?v=' + thumbVersion(m.media_id)" class="arc-book__img" loading="lazy" draggable="false" />
+            <button class="arc-book__fav" :class="{ 'arc-book__fav--active': isFavorite(m) }" :style="favoriteStarStyle(m)" @click.stop="openStarPicker(m, $event)" :title="t('archive.favorite')">★</button>
+          </div>
+          <p class="arc-book__title" @mouseenter="onTitleEnter(m, $event)" @mouseleave="onTitleLeave()">{{ m.kind === 'folder' ? m.name : displayName(m) }}</p>
+        </div>
+      </div>
+      <p class="arc-group-modal__hint">{{ t('archive.group.dragOutHint') }}</p>
+    </div>
+  </div>
+  <!-- ドラッグ中に指の下に出す小さな影（T235） -->
+  <div v-if="favDrag && favDrag.active" class="arc-drag-ghost" :style="{ left: favDrag.x + 'px', top: favDrag.y + 'px', width: Math.round(Math.min(vs_colW, 160) * 0.7) + 'px' }">
+    <img v-if="favDrag.item.media_id" :src="'http://thumb.localhost/media/' + favDrag.item.media_id + '?v=' + thumbVersion(favDrag.item.media_id)" draggable="false" />
+    <span v-else class="arc-drag-ghost__label">{{ favDrag.item.name }}</span>
   </div>
   <!-- ★の色のポップアップ（T233）: 色付きの星が横に並び、押した色でお気に入りに入れる。入っていれば「外す」も -->
   <div v-if="starPicker" class="arc-star-picker arc-star-picker--floating" :style="{ left: starPicker.x + 'px', top: starPicker.y + 'px' }">

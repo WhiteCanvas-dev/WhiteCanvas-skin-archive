@@ -1,0 +1,223 @@
+/* ── お気に入りの手動の並び・まとめ（T235） ───────────────────────── */
+
+/* ドラッグ中は文字を選ばない・手のカーソル */
+.arc-root--dragging,
+.arc-root--dragging * {
+  user-select: none;
+  cursor: grabbing !important;
+}
+/* ドラッグしているカード（元の場所は薄く残す） */
+.arc-book--dragging {
+  opacity: 0.3;
+}
+/* 重ねる先（離すとまとまる / まとめに入る） */
+.arc-book--merge-target .arc-book__cover {
+  transform: scale(1.06) !important;
+  outline: 3px solid var(--skin-accent, #8d6e63);
+  outline-offset: 3px;
+}
+/* 入れる位置の縦線 */
+.arc-insert-bar {
+  position: absolute;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--skin-accent, #8d6e63);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  z-index: 2;
+}
+/* 指の下の小さな影 */
+.arc-drag-ghost {
+  position: fixed;
+  z-index: 70;
+  aspect-ratio: 1 / 1.45;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  border-radius: 4px;
+  overflow: hidden;
+  opacity: 0.85;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.arc-drag-ghost img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.arc-drag-ghost__label {
+  padding: 4px 6px;
+  font-size: 11px;
+  text-align: center;
+  color: var(--skin-text-primary, #222);
+  word-break: break-all;
+}
+
+/* まとめのカード: 透けた長方形に、中の 4 つを 2 × 2 で小さく並べる（iOS のフォルダのように） */
+.arc-group-cover {
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 10px;
+  padding: 10%;
+  box-sizing: border-box;
+}
+.arc-group-cover::after { display: none; }
+.arc-group-cover:hover {
+  background: rgba(255, 255, 255, 0.38);
+}
+.arc-group-cover__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 8%;
+  width: 100%;
+  height: 100%;
+}
+.arc-group-cover__cell {
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.arc-group-cover__cell img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.arc-group-cover__folder {
+  width: 60%;
+  height: auto;
+  opacity: 0.7;
+}
+
+/* まとめのモーダル: 後ろをぼかした半透明の幕の上に、透けた板で中身を並べる */
+.arc-group-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+}
+.arc-group-modal__panel {
+  box-sizing: border-box;
+  width: min(1100px, 86vw);
+  max-height: 82vh;
+  overflow-y: auto;
+  padding: 18px 28px 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  transition: opacity 0.15s, transform 0.15s;
+}
+/* 外へドラッグしている間（離すと取り出す）は、板を少し引っ込める */
+.arc-group-modal--drag-out .arc-group-modal__panel {
+  opacity: 0.55;
+  transform: scale(0.97);
+}
+.arc-group-modal__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.arc-group-modal__name,
+.arc-group-modal__name-input {
+  font: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.arc-group-modal__name {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 2px 6px;
+  border-radius: 6px;
+  cursor: text;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.arc-group-modal__name:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+.arc-group-modal__pen {
+  margin-left: 8px;
+  font-size: 14px;
+  opacity: 0.6;
+}
+.arc-group-modal__name-input {
+  min-width: 240px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(0, 0, 0, 0.25);
+  outline: none;
+}
+.arc-group-modal__count {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.8);
+}
+.arc-group-modal__close {
+  margin-left: auto;
+  appearance: none;
+  border: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.3);
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+}
+.arc-group-modal__close:hover {
+  background: rgba(0, 0, 0, 0.5);
+}
+.arc-group-modal__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--arc-member-w, 140px));
+  justify-content: center;
+  gap: 18px 24px;
+}
+/* モーダルの中では棚板が無いので、名前はカードのすぐ下に */
+.arc-group-member .arc-book__title {
+  margin-top: 8px;
+}
+/* モーダルの中で入れる位置（そのカードの左か右に線） */
+.arc-group-member {
+  position: relative;
+}
+.arc-group-member--insert-before::before,
+.arc-group-member--insert-after::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 4px;
+  height: calc(100% - 32px);
+  border-radius: 2px;
+  background: var(--skin-accent, #fff);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.35);
+}
+.arc-group-member--insert-before::before { left: -14px; }
+.arc-group-member--insert-after::after { right: -14px; }
+.arc-group-modal__hint {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.75);
+}

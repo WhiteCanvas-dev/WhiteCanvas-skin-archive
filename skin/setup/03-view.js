@@ -255,6 +255,9 @@ const currentTotalCount = computed(function () {
 // <media-provider> を使わず自前で取っているので、知らせないと件数が出ない
 watch(currentTotalCount, function (n) {
   api.ui.setItemCount(n).catch(function () {})
+  // 件数が変わったら、描く範囲を計算し直す（お気に入りでまとめから取り出したときなど、
+  // 計算し直さないと増えた分が描かれなかった。T235）
+  vsRecalcNow()
 }, { immediate: true })
 const currentDisplayItems = computed(function () {
   const src = activeTab.value === 'all' ? allItems.value
