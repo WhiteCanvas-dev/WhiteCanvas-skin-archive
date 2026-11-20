@@ -35,6 +35,20 @@ A skin that lines up your archives (comics and other archive files) like books o
 | ☰ button | Show or hide the icon rail |
 | Click an empty part of a shelf | Clear the selection |
 
+## Favorites
+
+Click the ★ on a folder, archive or image to open a popup of 10 colored stars. The color you click adds it to your favorites. On the Favorites tab, the star button at the top filters them by color.
+
+![The popup for choosing a star color](docs/stars.webp)
+
+Choose "Manual" in the sort menu on the Favorites tab to arrange your favorites by drag and drop. Drop a card on the middle of another card to make a group, shown as a card with four of its items in miniature (like a folder on iOS).
+
+![The Favorites tab with folders, a group and archives with colored stars](docs/favorites.webp)
+
+Click a group to open its contents on a translucent panel. Click the name at the top to rename it; with the Manual order you can also rearrange the items inside. Drag an item outside the panel to take it out of the group.
+
+![A group opened](docs/group.webp)
+
 > The earlier version (which lists only archives, flat, newest added first) is kept as Archive Shelf Classic (skin-archive-classic).
 
 ## Settings
