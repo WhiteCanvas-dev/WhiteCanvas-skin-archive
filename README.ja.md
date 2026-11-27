@@ -49,8 +49,6 @@
 
 ![まとめを開いたところ](docs/group.webp)
 
-> 以前の版（書庫だけを取り込みの新しい順に平らに並べる）は、Archive Shelf Classic（skin-archive-classic）として残しています。
-
 ## 設定
 
 設定 → スキン → Archive Shelf で変えられます。

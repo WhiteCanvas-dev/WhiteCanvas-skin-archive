@@ -49,8 +49,6 @@ Click a group to open its contents on a translucent panel. Click the name at the
 
 ![A group opened](docs/group.webp)
 
-> The earlier version (which lists only archives, flat, newest added first) is kept as Archive Shelf Classic (skin-archive-classic).
-
 ## Settings
 
 Change these under Settings → Skin → Archive Shelf.
