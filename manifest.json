@@ -1,7 +1,7 @@
 {
   "id": "skin-archive",
   "name": "Archive Shelf",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "minAppVersion": "0.1.0",
   "description": "アーカイブ（漫画・書庫）コレクション向け本棚風スキン",
   "descriptionKey": "archive.manifest.description",
