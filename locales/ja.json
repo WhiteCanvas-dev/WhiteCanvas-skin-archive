@@ -31,7 +31,7 @@
   "archive.settings.openRightPanel.label": "書影をクリックしたら右パネル（情報・タグ）を開く",
   "archive.settings.openRightPanel.description": "OFF でも右端のボタンで右パネルを開けば選んだ書庫の情報が出る。クリックのたびに自動で開きたいときは ON にする",
   "archive.settings.historyMaxItems.label": "閲覧履歴の保持件数",
-  "archive.manifest.description": "アーカイブ（漫画・書庫）コレクション向け本棚風スキン",
+  "archive.manifest.description": "漫画・書庫のコレクション向けの、本棚のようなスキン。",
   "archive.sort.label": "並び替え",
   "archive.sort.name": "名前",
   "archive.sort.mtime": "更新日時",
