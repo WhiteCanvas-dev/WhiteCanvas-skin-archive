@@ -221,3 +221,81 @@
   font-size: 11px;
   color: rgba(255, 255, 255, 0.75);
 }
+
+/* フォルダの表紙を選ぶモーダル（T363）。まとめのモーダルと同じ板を使う */
+.arc-cover-picker__title {
+  cursor: default;
+}
+.arc-cover-picker__title:hover {
+  background: transparent;
+}
+.arc-cover-picker__reset {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 8px;
+  padding: 4px 12px;
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.arc-cover-picker__hint {
+  margin: -8px 0 14px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.85);
+}
+.arc-cover-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 14px;
+}
+.arc-cover-picker__item {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  text-align: center;
+}
+.arc-cover-picker__item img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+.arc-cover-picker__item:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+}
+.arc-cover-picker__item--current {
+  border-color: #ffd54a;
+}
+.arc-cover-picker__name {
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.arc-cover-picker__more {
+  display: block;
+  margin: 16px auto 4px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  text-align: center;
+}
+.arc-cover-picker__more-btn {
+  appearance: none;
+  padding: 6px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.25);
+  font: inherit;
+  cursor: pointer;
+}

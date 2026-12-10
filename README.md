@@ -22,6 +22,7 @@ A skin that lines up your archives (comics and other archive files) like books o
 | Click a cover | Select it and pass it to the right panel (information and tags) |
 | Double-click a cover | Open it in the viewer (images step through images, archives through archives) |
 | Click a folder | Move into that folder |
+| Right-click a folder | Opens the cover chooser. Pick any archive or image inside the folder to use as the folder card’s cover; "Back to automatic" removes it (0.4.5) |
 | Breadcrumb | Go back to that location |
 | ★ on a folder, archive, or image | Opens a popup of colored stars; the one you click adds it to favorites in that color (10 colors). If it is already a favorite, change the color or remove it. In Favorites, folders come first, and clicking one opens it in All |
 | Sort (All tab) | Name, Date modified, Size, Date added, View count, Last viewed, Rating, Random. Everything except Random can be ascending or descending. Folders always come first (by name, following a descending name sort or Random) |
@@ -64,6 +65,7 @@ Change these under Settings → Skin → Archive Shelf.
 | Item spacing | The gap between covers (20–50) | 20 |
 | Show file extensions | Show the extension in names. Long names are shortened before the extension so it always stays visible. Hover a shortened name to see it in full | Off |
 | 3D tilt | Tilts the top of each cover slightly back | On |
+| Show folder covers automatically | Folders without a chosen cover show the first archive or image inside, in name (path) order. When off, only folders you chose a cover for show one | On |
 | Open the right panel (info and tags) when you click a cover | Opens the right panel every time you click a cover | Off |
 | History items to keep | How many items the History tab shows (10–500) | 100 |
 

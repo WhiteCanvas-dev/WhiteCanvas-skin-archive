@@ -72,5 +72,12 @@
   "archive.group.rename": "名前を変える",
   "archive.group.close": "閉じる",
   "archive.group.count": "{n} 件",
-  "archive.group.dragOutHint": "外へドラッグすると、まとめから取り出せます"
+  "archive.group.dragOutHint": "外へドラッグすると、まとめから取り出せます",
+  "archive.cover.title": "「{name}」の表紙を選ぶ",
+  "archive.cover.hint": "配下の書庫・画像から 1 つ選ぶと、フォルダのカードの表紙になります（フォルダを右クリックで開きます）。",
+  "archive.cover.reset": "自動に戻す",
+  "archive.cover.empty": "このフォルダには書庫・画像がありません",
+  "archive.cover.more": "さらに読み込む",
+  "archive.settings.folderCoverAuto.label": "フォルダの表紙を自動で出す",
+  "archive.settings.folderCoverAuto.description": "表紙を選んでいないフォルダに、配下の書庫・画像を名前の順に並べた先頭を出します。オフなら、選んだフォルダだけに表紙を出します。"
 }

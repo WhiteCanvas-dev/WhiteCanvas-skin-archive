@@ -72,5 +72,12 @@
   "archive.group.rename": "Rename",
   "archive.group.close": "Close",
   "archive.group.count": "{n} items",
-  "archive.group.dragOutHint": "Drag an item outside to take it out of the group"
+  "archive.group.dragOutHint": "Drag an item outside to take it out of the group",
+  "archive.cover.title": "Choose a cover for \"{name}\"",
+  "archive.cover.hint": "Pick a book or image inside the folder to use as its card cover (right-click a folder to open this).",
+  "archive.cover.reset": "Back to automatic",
+  "archive.cover.empty": "This folder has no books or images",
+  "archive.cover.more": "Load more",
+  "archive.settings.folderCoverAuto.label": "Show folder covers automatically",
+  "archive.settings.folderCoverAuto.description": "Folders without a chosen cover show the first book or image inside, in name order. When off, only folders you chose a cover for show one."
 }

@@ -1,14 +1,21 @@
 {
   "id": "skin-archive",
   "name": "Archive Shelf",
-  "version": "0.4.4",
+  "version": "0.4.6",
   "minAppVersion": "0.1.0",
   "description": "漫画・書庫のコレクション向けの、本棚のようなスキン。",
   "descriptionKey": "archive.manifest.description",
   "author": "WhiteCanvas",
   "type": "skin",
-  "locales": { "ja": "locales/ja.json", "en": "locales/en.json" },
-  "layout": {"iconRail": false, "leftPanel": true, "rightPanel": true},
+  "locales": {
+    "ja": "locales/ja.json",
+    "en": "locales/en.json"
+  },
+  "layout": {
+    "iconRail": false,
+    "leftPanel": true,
+    "rightPanel": true
+  },
   "mediaFilter": {
     "mediaType": "archive"
   },
@@ -227,6 +234,14 @@
       "type": "toggle",
       "label": "立体的な傾き演出（3D）",
       "labelKey": "archive.settings.item3d.label",
+      "default": true
+    },
+    "folder_cover_auto": {
+      "type": "toggle",
+      "label": "フォルダの表紙を自動で出す",
+      "labelKey": "archive.settings.folderCoverAuto.label",
+      "description": "表紙を選んでいないフォルダに、配下の書庫・画像を名前の順に並べた先頭を出します。オフなら、選んだフォルダだけに表紙を出します。",
+      "descriptionKey": "archive.settings.folderCoverAuto.description",
       "default": true
     },
     "show_extension": {

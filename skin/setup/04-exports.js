@@ -31,6 +31,8 @@ return {
   breadcrumbs, onBreadcrumb, enterFolder, openFolderCard, isSearching, currentPlace,
   // 右パネル選択
   selectedItem, selectItem, clearSelection,
+  // フォルダの表紙（T363）
+  folderCoverId, coverPicker, openCoverPicker, closeCoverPicker, loadMoreCoverCandidates, pickCover, resetCover, isCoverChosen,
   // 右クリックメニュー（T158）
   onItemContextMenu,
 }
