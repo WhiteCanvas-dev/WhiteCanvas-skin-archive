@@ -75,7 +75,44 @@ function vsItemLeft(globalIdx) {
 function vsItemTop(globalIdx) {
   return Math.floor(globalIdx / vs_cols.value) * (vs_rowH.value + _VS_ROW_GAP)
 }
+// 戻る / 進むで着いた場所のスクロールの位置（T371。03c-nav.js が覚えた値）。{ top, until }
+// 場所が変わると、件数を数え終えたところ（refetchAll）やタブの切り替えで vsScrollToTop が呼ばれ、先頭に戻る。
+// いつ呼ばれるかは読み込みの速さで変わるので、戻す値を置いておき、その間に呼ばれた先頭へ戻す代わりにこの位置へ動かす。
+// 利用者が自分でスクロール・クリック・キーを押したら、置いた値は捨てる（そこから先は利用者の操作に従う）
+const _VS_RESTORE_MS = 10000
+let _vsRestore = null
+let _vsResetAt = 0
+// スクロールの位置が変わったら呼ぶ（03c-nav.js が場所ごとの位置を覚えるのに使う）
+let vsScrollListener = null
+
+// isHere: 今いる場所が戻したい場所かを返す関数。左のフォルダツリー（Skin の外。押しても上の pointerdown が届かない）
+// などで別の場所へ移ったときは、置いた値を使わずに先頭へ戻す
+function vsRestoreScroll(top, isHere) {
+  _vsRestore = { top: top, until: Date.now() + _VS_RESTORE_MS, isHere: isHere }
+  _vsApplyRestore()
+}
+function _vsApplyRestore() {
+  const r = _vsRestore
+  // 件数を変えた直後は、棚の高さがまだ前のまま（Vue が描き直すのは次の番）。描き直したあとで動かす
+  requestAnimationFrame(function () {
+    if (!_vsState || _vsRestore !== r || !r.isHere()) return
+    _vsState.scrollEl.scrollTop = r.top
+    _vsRecalc()
+  })
+}
+function _vsDropRestore() { _vsRestore = null }
+window.addEventListener('wheel', _vsDropRestore, { passive: true, capture: true })
+window.addEventListener('pointerdown', _vsDropRestore, { capture: true })
+window.addEventListener('keydown', _vsDropRestore, { capture: true })
+
 function vsScrollToTop() {
+  // 戻る / 進むでは、タブと場所が別々に変わる（途中の組み合わせでも呼ばれる）。着くまでは置いた値を捨てずに待つ
+  if (_vsRestore && Date.now() < _vsRestore.until) {
+    if (_vsRestore.isHere()) { _vsApplyRestore(); return }
+  } else {
+    _vsRestore = null
+  }
+  _vsResetAt = Date.now()
   if (_vsState) _vsState.scrollEl.scrollTop = 0
   vs_startIdx.value = 0
   vs_endIdx.value = 60
@@ -128,7 +165,12 @@ function _vsRecalc() {
 function _vsOnScroll() {
   if (!_vsState || _vsState.raf) return
   _vsState.raf = requestAnimationFrame(() => {
-    if (_vsState) { _vsState.raf = null; _vsRecalc() }
+    if (!_vsState) return
+    _vsState.raf = null
+    _vsRecalc()
+    const top = _vsState.scrollEl.scrollTop
+    // 先頭へ戻した（vsScrollToTop）ことで起きたスクロールは、利用者が見ていた位置ではないので知らせない
+    if (vsScrollListener && !(top === 0 && Date.now() - _vsResetAt < 300)) vsScrollListener(top)
   })
 }
 

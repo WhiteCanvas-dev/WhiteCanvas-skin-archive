@@ -104,7 +104,9 @@
             >
               <div class="arc-group-cover__grid">
                 <div v-for="m in item.members.slice(0, 4)" :key="favoriteKey(m)" class="arc-group-cover__cell">
-                  <svg v-if="m.kind === 'folder'" class="arc-group-cover__folder" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <!-- フォルダはふつうのカードと同じ表紙（T363）。無ければアイコン（T371） -->
+                  <img v-if="m.kind === 'folder' && folderCoverId(m)" :src="'http://thumb.localhost/media/' + folderCoverId(m) + '?v=' + thumbVersion(folderCoverId(m))" loading="lazy" draggable="false" />
+                  <svg v-else-if="m.kind === 'folder'" class="arc-group-cover__folder" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M3.5 7.5a1.5 1.5 0 0 1 1.5-1.5h4.2l1.8 2h8a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 17.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
                   </svg>
                   <img v-else :src="'http://thumb.localhost/media/' + m.media_id + '?v=' + thumbVersion(m.media_id)" loading="lazy" draggable="false" />
@@ -214,15 +216,23 @@
           :class="memberInsertClass(i)"
           :data-member-index="i"
         >
+          <!-- フォルダはふつうのカードと同じ表紙・右クリックで表紙を選ぶ（T363。まとめの中でも同じ。T371） -->
           <div
             v-if="m.kind === 'folder'"
             class="arc-book__cover arc-folder"
+            :class="{ 'arc-folder--source': m.isSource, 'arc-folder--cover': !!folderCoverId(m) }"
             :title="m.name"
             @click="onGroupMemberClick(m)"
+            @contextmenu.prevent="openCoverPicker(m)"
             @pointerdown="onFavPointerDown(m, $event, openGroup.gid)"
           >
-            <svg class="arc-folder__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M3.5 7.5a1.5 1.5 0 0 1 1.5-1.5h4.2l1.8 2h8a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 17.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            <img v-if="folderCoverId(m)" :src="'http://thumb.localhost/media/' + folderCoverId(m) + '?v=' + thumbVersion(folderCoverId(m))" class="arc-book__img arc-folder__cover" loading="lazy" draggable="false" />
+            <svg v-if="folderCoverId(m)" class="arc-folder__badge" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M3.5 7.5a1.5 1.5 0 0 1 1.5-1.5h4.2l1.8 2h8a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 17.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+            <svg v-else class="arc-folder__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path v-if="m.isSource" d="M4 6.5h16v4H4zM4 13.5h16v4H4z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+              <path v-else d="M3.5 7.5a1.5 1.5 0 0 1 1.5-1.5h4.2l1.8 2h8a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 17.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
             </svg>
             <button class="arc-book__fav" :class="{ 'arc-book__fav--active': isFavorite(m) }" :style="favoriteStarStyle(m)" @click.stop="openStarPicker(m, $event)" :title="t('archive.favorite')">★</button>
           </div>

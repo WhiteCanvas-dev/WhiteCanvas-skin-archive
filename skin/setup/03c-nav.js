@@ -12,6 +12,10 @@ let _navKey = null
 let _navTarget = null
 let _navTargetTimer = null
 let _navSettleTimer = null
+// 場所（とタブ）ごとの最後のスクロールの位置（T371。キーは _navStateKey）。戻る / 進むで着いたら戻す。
+// 履歴の 1 歩ごとではなく場所ごとに持つ（同じフォルダに 2 度いた歩は、あとで見ていた位置に戻る）。メモリの上だけ
+const _navScroll = new Map()
+const _NAV_SCROLL_MAX = 200
 
 function _navState() {
   const place = currentPlace.value
@@ -28,6 +32,15 @@ function _navStateKey(s) {
 }
 
 if (_navApi) {
+  vsScrollListener = function (top) {
+    // 戻る / 進むで描き直している途中（行き先に着く前）の位置は、どの場所のものか分からないので覚えない
+    if (_navTarget !== null) return
+    const key = _navStateKey(_navState())
+    _navScroll.delete(key)
+    _navScroll.set(key, top)
+    if (_navScroll.size > _NAV_SCROLL_MAX) _navScroll.delete(_navScroll.keys().next().value)
+  }
+
   let first = true
   const settle = function () {
     _navSettleTimer = null
@@ -42,6 +55,8 @@ if (_navApi) {
     }
     if (key === _navKey) return
     _navKey = key
+    // 押して来た場所は先頭から見せるので、前にいたときの位置は忘れる（あとで戻る / 進むで来たら、今度見た位置に戻す）
+    _navScroll.delete(key)
     if (first) { first = false; _navApi.replace(s).catch(function () {}); return }
     _navApi.push(s).catch(function () {})
   }
@@ -61,6 +76,9 @@ if (_navApi) {
     // 着かなかった（ソースが消えた・置き換えに失敗した）ときに、見張りが止まったままにならないように
     if (_navTargetTimer) clearTimeout(_navTargetTimer)
     _navTargetTimer = setTimeout(function () { _navTarget = null; _navTargetTimer = null; _navKey = _navStateKey(_navState()) }, 3000)
+    // 前にいたときの位置へ戻す（場所を変えたあとに走る「先頭へ戻す」の代わりに、この位置へ動かす）
+    const top = _navScroll.get(target)
+    if (typeof top === 'number' && top > 0) vsRestoreScroll(top, function () { return _navStateKey(_navState()) === target })
     activeTab.value = tab
     const cur = currentPlace.value
     const same = (!cur && !want) || (cur && want && cur.libraryId === want.libraryId && (cur.storagePath || '').toLowerCase() === want.storagePath.toLowerCase())
