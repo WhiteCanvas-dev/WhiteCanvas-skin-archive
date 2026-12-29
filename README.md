@@ -34,7 +34,7 @@ A skin that lines up your archives (comics and other archive files) like books o
 | Tabs at the top | Switch between All, Favorites, and History |
 | Magnifier button | Open or close the search box (<kbd>Esc</kbd> also closes it) |
 | ☰ button | Show or hide the icon rail |
-| Click an empty part of a shelf | Clear the selection |
+| Click an empty part of a shelf, or <kbd>Esc</kbd> | Clear the selection |
 
 ## Favorites
 

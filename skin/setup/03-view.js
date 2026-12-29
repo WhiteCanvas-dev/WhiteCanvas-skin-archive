@@ -232,6 +232,13 @@ function clearSelection() {
   selectedItem.value = null
   api.panel.setMedia(null).catch(() => {})
 }
+// Esc で選択を外す。★の色・まとめ・表紙を選ぶ画面が開いているときは、そちらを閉じるのが先
+window.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape' || e.defaultPrevented || !selectedItem.value || coverPicker.item) return
+  const tag = e.target && e.target.tagName
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return
+  clearSelection()
+})
 
 watch(allKey, refetchAll, { immediate: true })
 

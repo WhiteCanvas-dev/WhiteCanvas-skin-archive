@@ -140,5 +140,6 @@ function isCoverChosen(item) {
 }
 
 window.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape' && coverPicker.item) closeCoverPicker()
+  // 使ったことを知らせる（本体の「フォーカスを外す」まで続けて動かさない）
+  if (e.key === 'Escape' && coverPicker.item) { closeCoverPicker(); e.preventDefault() }
 })
